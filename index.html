@@ -1,422 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chart Pattern AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0a1020;color:#edf3ff;font-family:Arial,sans-serif}
-header{padding:22px;background:#111c32;border-bottom:1px solid #30405e}
-h1{margin:0;font-size:23px;color:#69adff}
-header p,.muted{color:#9aabc5;font-size:13px;line-height:1.6}
-main{max-width:1100px;margin:22px auto;padding:0 14px}
-.card{background:#142039;border:1px solid #30405e;border-radius:15px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 15px}
-label{display:block;margin:12px 0 7px;color:#cbd8ed;font-size:14px}
-input,select{width:100%;padding:12px;background:#0b1428;color:white;border:1px solid #3a5074;border-radius:9px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-button{width:100%;padding:15px;background:#65a9ff;color:#071326;border:0;border-radius:10px;font-weight:bold;font-size:15px;margin-top:18px}
-button:disabled{opacity:.5}
-.preview{display:none;width:100%;height:160px;object-fit:contain;background:#080d18;margin-top:8px;border-radius:8px}
-#status{padding:13px;background:#0b1428;border-radius:9px;color:#a9bad4;margin-top:14px}
-#result{display:none}
-.signal{font-size:26px;font-weight:bold;margin:10px 0}
-.long{color:#20d6a0}.short{color:#ff657e}.wait{color:#ffc66d}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.metric{background:#0b1428;padding:12px;border-radius:9px;min-width:0}
-.metric small{display:block;color:#9aabc5;margin-bottom:7px}
-.metric b{font-size:16px;overflow-wrap:anywhere}
-.chart-result{margin-top:22px}
-.chart-result h3{font-size:16px;color:#69adff}
-.chart-wrap{position:relative;width:100%;background:#080d18;border-radius:10px;overflow:hidden}
-.chart-wrap img{display:block;width:100%;height:auto}
-.chart-wrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.info{background:#0b1428;padding:13px;border-radius:9px}
-.info small{display:block;color:#9aabc5;margin-bottom:6px}
-.info b{font-size:14px;line-height:1.5}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;color:#cbd8ed;font-size:12px}
-.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--c)}
-@media(max-width:650px){
-.grid{grid-template-columns:1fr}
-.metrics{grid-template-columns:repeat(2,1fr)}
-.info-grid{grid-template-columns:1fr}
-}
+*{box-sizing:border-box}body{margin:0;background:#0a1020;color:#edf3ff;font-family:Arial,sans-serif}header{padding:22px;background:#111c32;border-bottom:1px solid #30405e}h1{margin:0;font-size:23px;color:#69adff}header p,.muted{color:#9aabc5;font-size:13px;line-height:1.6}main{max-width:1100px;margin:22px auto;padding:0 14px}.card{background:#142039;border:1px solid #30405e;border-radius:15px;padding:18px;margin-bottom:16px}h2{font-size:18px;margin:0 0 15px}h3{font-size:16px;color:#82baff;margin:20px 0 10px}label{display:block;margin:12px 0 7px;color:#cbd8ed;font-size:14px}input,select{width:100%;padding:12px;background:#0b1428;color:white;border:1px solid #3a5074;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}button{width:100%;padding:15px;background:#65a9ff;color:#071326;border:0;border-radius:10px;font-weight:bold;font-size:15px;margin-top:18px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.preview{display:none;width:100%;max-height:220px;object-fit:contain;background:#080d18;margin-top:8px;border-radius:8px}#status{padding:13px;background:#0b1428;border-radius:9px;color:#a9bad4;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}#result{display:none}.signal{font-size:26px;font-weight:bold;margin:10px 0}.long{color:#20d6a0}.short{color:#ff657e}.wait{color:#ffc66d}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{background:#0b1428;padding:12px;border-radius:9px;min-width:0}.metric small{display:block;color:#9aabc5;margin-bottom:7px}.metric b{font-size:16px;overflow-wrap:anywhere}.chartbox{background:#080d18;border:1px solid #30405e;border-radius:10px;padding:8px;margin:12px 0}.chartbox canvas{display:block;width:100%;height:auto;border-radius:6px}.chartcaption{color:#9aabc5;font-size:13px;margin:5px 0 2px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.info{background:#0b1428;border-radius:9px;padding:12px;line-height:1.55;overflow-wrap:anywhere}.info small{display:block;color:#9aabc5;margin-bottom:5px}.tag{display:inline-block;background:#203756;border:1px solid #38577e;border-radius:20px;padding:5px 9px;margin:3px;font-size:12px}footer{color:#9aabc5;text-align:center;padding:15px;font-size:12px;line-height:1.6}@media(max-width:700px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.twocol{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
-<header>
-<h1>◈ CHART PATTERN AI</h1>
-<p>Formasyon tespiti · Grafik üzerinde çizim · LONG / SHORT analizi</p>
-</header>
-
+<header><h1>◈ CHART PATTERN AI</h1><p>Formasyon tespiti · Her grafiğe ayrı çizim · LONG / SHORT / BEKLE</p></header>
 <main>
-
-<section class="card">
-<h2>Grafik bilgileri</h2>
-<div class="grid">
-<div>
-<label>Parite</label>
-<input id="symbol" value="BTCUSDT">
-</div>
-<div>
-<label>Borsa</label>
-<select id="exchange">
-<option>Binance</option>
-<option>Bybit</option>
-<option>OKX</option>
-</select>
-</div>
-<div>
-<label>Güncel fiyat (isteğe bağlı)</label>
-<input id="price" type="number" placeholder="Örn. 67250">
-</div>
-</div>
-</section>
-
-<section class="card">
-<h2>Grafikleri yükle</h2>
-<div class="grid">
-<div>
-<label>4 Saatlik grafik (4H)</label>
-<input id="f4" type="file" accept="image/*">
-<img id="p4" class="preview">
-</div>
-<div>
-<label>1 Saatlik grafik (1H)</label>
-<input id="f1" type="file" accept="image/*">
-<img id="p1" class="preview">
-</div>
-<div>
-<label>15 Dakikalık grafik (15M)</label>
-<input id="f15" type="file" accept="image/*">
-<img id="p15" class="preview">
-</div>
-</div>
-
-<p class="muted">
-Üç zaman diliminin de ekran görüntüsünü yükle. Parite, zaman dilimi ve fiyat skalası görünür olsun.
-</p>
-
-<button id="analyze">GRAFİKLERİ ANALİZ ET</button>
-<div id="status">Grafikleri yükleyerek analizi başlatabilirsin.</div>
-</section>
-
-<section class="card" id="result">
-<h2>Analiz sonucu</h2>
-
-<div id="direction" class="signal wait">BEKLE</div>
-<p id="summary" class="muted"></p>
-
+<section class="card"><h2>Grafik bilgileri</h2><div class="grid">
+<div><label>Parite</label><input id="symbol" value="BTCUSDT" autocomplete="off"></div>
+<div><label>Borsa</label><select id="exchange"><option>Binance</option><option>Bybit</option><option>OKX</option><option>MEXC</option></select></div>
+<div><label>Güncel fiyat (isteğe bağlı)</label><input id="price" type="text" inputmode="decimal" placeholder="Örn. 67250"></div>
+</div></section>
+<section class="card"><h2>4H, 1H ve 15M grafiklerini yükle</h2><div class="grid">
+<div><label>4 Saatlik grafik (4H)</label><input id="f4" type="file" accept="image/png,image/jpeg,image/webp"><img id="p4" class="preview" alt="4H önizleme"></div>
+<div><label>1 Saatlik grafik (1H)</label><input id="f1" type="file" accept="image/png,image/jpeg,image/webp"><img id="p1" class="preview" alt="1H önizleme"></div>
+<div><label>15 Dakikalık grafik (15M)</label><input id="f15" type="file" accept="image/png,image/jpeg,image/webp"><img id="p15" class="preview" alt="15M önizleme"></div>
+</div><p class="muted">Parite, zaman dilimi, mumlar ve sağdaki fiyat skalası görünür olsun. Reklam/popup kapatılmış ve grafik alanı büyük ekran görüntüleri daha iyi sonuç verir.</p>
+<button id="analyze">GRAFİKLERİ ANALİZ ET</button><div id="status">Üç grafiği yükleyip analizi başlat.</div></section>
+<section class="card" id="result"><h2>Analiz sonucu</h2><div id="direction" class="signal wait">BEKLE</div><p id="summary" class="muted"></p>
 <div class="metrics">
-<div class="metric"><small>Formasyon</small><b id="pattern">—</b></div>
-<div class="metric"><small>Güven skoru</small><b id="confidence">—</b></div>
-<div class="metric"><small>Entry</small><b id="entry">—</b></div>
-<div class="metric"><small>Stop Loss</small><b id="sl">—</b></div>
-<div class="metric"><small>TP1</small><b id="tp1">—</b></div>
-<div class="metric"><small>TP2</small><b id="tp2">—</b></div>
-<div class="metric"><small>TP3</small><b id="tp3">—</b></div>
-<div class="metric"><small>Risk / Ödül</small><b id="rr">—</b></div>
+<div class="metric"><small>Formasyon</small><b id="pattern">—</b></div><div class="metric"><small>Güven skoru</small><b id="confidence">—</b></div><div class="metric"><small>Entry</small><b id="entry">—</b></div><div class="metric"><small>Stop Loss</small><b id="sl">—</b></div><div class="metric"><small>TP1</small><b id="tp1">—</b></div><div class="metric"><small>TP2</small><b id="tp2">—</b></div><div class="metric"><small>TP3</small><b id="tp3">—</b></div><div class="metric"><small>Risk / Ödül</small><b id="rr">—</b></div>
 </div>
-
-<h2 style="margin-top:22px">Zaman dilimi analizleri</h2>
-<div class="info-grid">
-<div class="info"><small>4H Ana trend</small><b id="trend4">—</b></div>
-<div class="info"><small>1H Piyasa yapısı</small><b id="trend1">—</b></div>
-<div class="info"><small>15M İşlem teyidi</small><b id="trend15">—</b></div>
-<div class="info"><small>Destek</small><b id="support">—</b></div>
-<div class="info"><small>Direnç</small><b id="resistance">—</b></div>
-<div class="info"><small>İşlem geçersizliği</small><b id="invalidation">—</b></div>
-</div>
-
-<h2 style="margin-top:24px">Grafik üzerinde formasyon ve işlem çizimleri</h2>
-
-<div class="legend">
-<span style="--c:#38d99f">Destek / LONG</span>
-<span style="--c:#ff647c">Direnç / SHORT</span>
-<span style="--c:#ffc66d">Entry</span>
-<span style="--c:#ff3b55">Stop Loss</span>
-<span style="--c:#55aaff">Formasyon</span>
-<span style="--c:#b18cff">Hedefler</span>
-</div>
-
-<div class="chart-result">
-<h3>4 SAATLİK GRAFİK (4H)</h3>
-<div class="chart-wrap">
-<img id="chart4">
-<canvas id="canvas4"></canvas>
-</div>
-<p id="note4" class="muted"></p>
-</div>
-
-<div class="chart-result">
-<h3>1 SAATLİK GRAFİK (1H)</h3>
-<div class="chart-wrap">
-<img id="chart1">
-<canvas id="canvas1"></canvas>
-</div>
-<p id="note1" class="muted"></p>
-</div>
-
-<div class="chart-result">
-<h3>15 DAKİKALIK GRAFİK (15M)</h3>
-<div class="chart-wrap">
-<img id="chart15">
-<canvas id="canvas15"></canvas>
-</div>
-<p id="note15" class="muted"></p>
-</div>
-
-<h2 style="margin-top:24px">Formasyon açıklaması ve işlem senaryosu</h2>
-<p id="details" class="muted"></p>
-<p id="reasoning" class="muted"></p>
-<p id="warnings" class="muted"></p>
-
-</section>
-</main>
-
-<footer class="muted" style="text-align:center;padding:15px">
-Bu araç otomatik emir göndermez. Teknik analiz kesin sonuç veya kazanç garantisi değildir.
-</footer>
-
+<h3>Grafiklerin üzerine çizilmiş analiz</h3><p class="muted">Çizgiler, yapay zekânın ilgili ekran görüntüsü için verdiği normalize koordinatlarla çizilir. Çizim olmayan zaman diliminde bu açıkça belirtilir.</p>
+<div id="charts"></div>
+<h3>Zaman dilimlerine göre trend</h3><div class="twocol"><div class="info"><small>4H ANA TREND</small><b id="trend4">—</b></div><div class="info"><small>1H PİYASA YAPISI</small><b id="trend1">—</b></div><div class="info"><small>15M GİRİŞ GÖRÜNÜMÜ</small><b id="trend15">—</b></div><div class="info"><small>DESTEK / DİRENÇ</small><b id="levels">—</b></div></div>
+<h3>Formasyon açıklaması ve işlem gerekçesi</h3><div class="info"><small>DETAYLI AÇIKLAMA</small><div id="details">—</div></div><div class="info" style="margin-top:9px"><small>ANALİZ GEREKÇESİ</small><div id="reasoning">—</div></div><div class="info" style="margin-top:9px"><small>GEÇERSİZLİK KOŞULU</small><div id="invalidation">—</div></div><div class="info" style="margin-top:9px"><small>UYARILAR</small><div id="warnings">—</div></div>
+</section></main><footer>Bu araç otomatik emir göndermez. Güven skoru kazanma olasılığı değildir. Görüntüden okunamayan seviyeler tahmin edilmez. İşlem öncesi fiyatları borsada doğrula.</footer>
 <script>
-const $ = id => document.getElementById(id);
-
-const chartFiles = [
-["f4","p4","chart4","canvas4","4h","note4"],
-["f1","p1","chart1","canvas1","1h","note1"],
-["f15","p15","chart15","canvas15","15m","note15"]
-];
-
-function imageData(file){
- return new Promise((resolve,reject)=>{
-  const reader = new FileReader();
-  reader.onload = () => resolve({
-   mime_type:file.type || "image/png",
-   data:reader.result.split(",")[1]
-  });
-  reader.onerror = reject;
-  reader.readAsDataURL(file);
- });
-}
-
-chartFiles.forEach(([input,preview])=>{
- $(input).addEventListener("change",()=>{
-  const file = $(input).files[0];
-  if(!file)return;
-  $(preview).src = URL.createObjectURL(file);
-  $(preview).style.display = "block";
- });
-});
-
-function drawAnnotations(canvasId,imageId,annotations){
- const canvas = $(canvasId);
- const img = $(imageId);
- const ctx = canvas.getContext("2d");
-
- if(!img.complete || !img.naturalWidth)return;
-
- canvas.width = img.naturalWidth;
- canvas.height = img.naturalHeight;
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- if(!Array.isArray(annotations))return;
-
- const colors = {
-  pattern:"#55aaff",
-  support:"#38d99f",
-  resistance:"#ff647c",
-  trendline:"#55aaff",
-  fibonacci:"#b18cff",
-  bos:"#ffc66d",
-  choch:"#ffc66d",
-  breakout:"#ffc66d",
-  fakeout:"#ff647c",
-  retest:"#55aaff",
-  entry:"#ffc66d",
-  stop_loss:"#ff3b55",
-  take_profit:"#b18cff",
-  liquidity:"#38d99f"
- };
-
- annotations.forEach(item=>{
-  if(!item || !Array.isArray(item.points) || item.points.length < 1)return;
-
-  const color = colors[String(item.type || "").toLowerCase()] || "#55aaff";
-  const points = item.points.filter(p =>
-   Number.isFinite(Number(p.x)) &&
-   Number.isFinite(Number(p.y))
-  );
-
-  if(!points.length)return;
-
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = Math.max(2,canvas.width / 500);
-  ctx.setLineDash([]);
-  ctx.beginPath();
-
-  points.forEach((p,i)=>{
-   const x = Math.max(0,Math.min(1,Number(p.x))) * canvas.width;
-   const y = Math.max(0,Math.min(1,Number(p.y))) * canvas.height;
-   if(i===0)ctx.moveTo(x,y);
-   else ctx.lineTo(x,y);
-  });
-
-  if(points.length > 1)ctx.stroke();
-
-  points.forEach(p=>{
-   const x = Math.max(0,Math.min(1,Number(p.x))) * canvas.width;
-   const y = Math.max(0,Math.min(1,Number(p.y))) * canvas.height;
-   ctx.beginPath();
-   ctx.arc(x,y,Math.max(3,canvas.width/250),0,Math.PI*2);
-   ctx.fill();
-  });
-
-  if(item.label){
-   const p = points[0];
-   const x = Math.max(0,Math.min(1,Number(p.x))) * canvas.width;
-   const y = Math.max(0,Math.min(1,Number(p.y))) * canvas.height;
-   const fontSize = Math.max(12,canvas.width/65);
-   ctx.font = "bold "+fontSize+"px Arial";
-   const text = String(item.label).slice(0,60);
-   const width = ctx.measureText(text).width;
-   const boxY = Math.max(fontSize+5,y-fontSize-8);
-   ctx.fillStyle = "rgba(5,12,25,.85)";
-   ctx.fillRect(x,boxY-fontSize,width+12,fontSize+8);
-   ctx.fillStyle = color;
-   ctx.fillText(text,x+6,boxY);
-  }
- });
-}
-
-function showText(id,value){
- $(id).textContent =
-  value === undefined || value === null || value === ""
-  ? "—" : String(value);
-}
-
-function showChart(imageId,canvasId,file,annotations){
- const img = $(imageId);
- const canvas = $(canvasId);
-
- img.src = URL.createObjectURL(file);
-
- img.onload = ()=>{
-  drawAnnotations(canvasId,imageId,annotations);
- };
-
- if(img.complete){
-  drawAnnotations(canvasId,imageId,annotations);
- }
-}
-
-$("analyze").onclick = async()=>{
- const selected = {};
- const files = {};
-
- for(const [input,preview,imageId,canvasId,key,noteId] of chartFiles){
-  const file = $(input).files[0];
-  if(!file){
-   $("status").textContent = "Lütfen 4H, 1H ve 15M grafiklerinin üçünü de yükle.";
-   return;
-  }
-  selected[key] = file;
- }
-
- $("analyze").disabled = true;
- $("status").textContent = "Grafikler hazırlanıyor...";
-
- try{
-  for(const key of ["4h","1h","15m"]){
-   files[key] = await imageData(selected[key]);
-  }
-
-  $("status").textContent = "Yapay zekâ grafikleri analiz ediyor...";
-
-  const response = await fetch(
-   "https://chart-pattern-ai-api.mahmutfezlek.workers.dev/analyze",
-   {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-     symbol:$("symbol").value,
-     exchange:$("exchange").value,
-     current_price:$("price").value || null,
-     mode:"multi",
-     images:files
-    })
-   }
-  );
-
-  const data = await response.json();
-
-  if(!response.ok){
-   throw new Error(data.details || data.error || "Sunucu hatası");
-  }
-
-  const a = data.analysis || data;
-
-  $("result").style.display = "block";
-
-  const direction = String(a.direction || "BEKLE").toUpperCase();
-  $("direction").textContent = direction;
-  $("direction").className = "signal " +
-   (direction==="LONG" ? "long" :
-    direction==="SHORT" ? "short" : "wait");
-
-  showText("summary",a.summary);
-  showText("pattern",a.pattern);
-  showText("confidence",
-   a.confidence === undefined ? "—" : a.confidence + "/100");
-
-  showText("entry",a.entry);
-  showText("sl",a.stop_loss);
-  showText("tp1",a.tp1);
-  showText("tp2",a.tp2);
-  showText("tp3",a.tp3);
-  showText("rr",a.risk_reward);
-
-  showText("trend4",a.trend_4h);
-  showText("trend1",a.trend_1h);
-  showText("trend15",a.trend_15m);
-  showText("support",a.support);
-  showText("resistance",a.resistance);
-  showText("invalidation",a.invalidation);
-
-  showText("details",a.details);
-  showText("reasoning",a.reasoning);
-  showText("warnings",a.warnings);
-
-  const annotations = a.chart_annotations || {};
-
-  const noteMap = {
-   "4h":"note4",
-   "1h":"note1",
-   "15m":"note15"
-  };
-
-  chartFiles.forEach(([input,preview,imageId,canvasId,key])=>{
-   const list = annotations[key] || [];
-   showChart(imageId,canvasId,selected[key],list);
-   showText(noteMap[key],
-    list.length
-    ? list.map(x=>x.label || x.type).filter(Boolean).join(" · ")
-    : "Bu zaman diliminde çizim için yeterli görsel kanıt bulunamadı.");
-  });
-
-  $("status").textContent = "Analiz tamamlandı. Grafik çizimleri yüklendi.";
-  $("result").scrollIntoView({behavior:"smooth"});
-
- }catch(error){
-  $("status").textContent = "Analiz yapılamadı: " + error.message;
- }
-
- $("analyze").disabled = false;
-};
+const API_URL='https://chart-pattern-ai-api.mahmutfezlek.workers.dev/analyze';
+const $=id=>document.getElementById(id);
+const frames=[['f4','p4','4h','4 Saatlik grafik (4H)'],['f1','p1','1h','1 Saatlik grafik (1H)'],['f15','p15','15m','15 Dakikalık grafik (15M)']];
+const files={};
+frames.forEach(([input,preview,key])=>$(input).addEventListener('change',()=>{const file=$(input).files[0];if(!file)return;files[key]=file;const old=$(preview).dataset.url;if(old)URL.revokeObjectURL(old);const objectUrl=URL.createObjectURL(file);$(preview).src=objectUrl;$(preview).dataset.url=objectUrl;$(preview).style.display='block';}));
+function imageData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({mime_type:file.type||'image/jpeg',data:String(reader.result).split(',')[1]});reader.onerror=()=>reject(new Error('Görsel okunamadı'));reader.readAsDataURL(file);});}
+function setText(id,value){$(id).textContent=(value===undefined||value===null||value==='')?'—':String(value);}
+function drawChart(file,annotations,title){return new Promise((resolve,reject)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const maxWidth=1500,scale=Math.min(1,maxWidth/img.naturalWidth);const canvas=document.createElement('canvas');canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);const colors={pattern:'#bd8cff',support:'#20d6a0',resistance:'#ff657e',trendline:'#65a9ff',fibonacci:'#ffc66d',bos:'#f6d365',choch:'#ff9f43',breakout:'#20d6a0',fakeout:'#ff657e',retest:'#65a9ff',entry:'#20d6a0',stop_loss:'#ff4d6d',take_profit:'#4dd0e1',liquidity:'#e0b0ff'};const list=Array.isArray(annotations)?annotations:[];ctx.lineWidth=Math.max(2,canvas.width/650);ctx.font=`bold ${Math.max(13,canvas.width/65)}px Arial`;ctx.lineCap='round';ctx.lineJoin='round';list.forEach(item=>{const pts=(item.points||[]).filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y));if(pts.length<2)return;const color=colors[item.type]||colors.pattern;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(pts[0].x*canvas.width,pts[0].y*canvas.height);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x*canvas.width,pts[i].y*canvas.height);ctx.stroke();pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,Math.max(3,canvas.width/300),0,Math.PI*2);ctx.fill();});const p=pts[0];const label=String(item.label||item.type||'Çizim');const x=Math.min(Math.max(4,p.x*canvas.width),canvas.width-220);const y=Math.max(20,p.y*canvas.height-9);const pad=5,w=Math.min(ctx.measureText(label).width+pad*2,canvas.width-x);ctx.globalAlpha=.82;ctx.fillStyle='#071326';ctx.fillRect(x,y-Math.max(15,canvas.width/75),w,Math.max(18,canvas.width/70));ctx.globalAlpha=1;ctx.fillStyle=color;ctx.fillText(label,x+pad,y-3);});resolve({title,canvas,count:list.length});URL.revokeObjectURL(url);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error(title+' resmi çizim için açılamadı'));};img.src=url;});}
+async function showCharts(analysis){$('charts').innerHTML='';for(const [input,preview,key,title] of frames){const box=document.createElement('div');box.className='chartbox';const heading=document.createElement('h3');heading.textContent=title;box.appendChild(heading);const file=files[key];const list=analysis.chart_annotations?.[key]||[];if(!file){box.textContent+=' Grafik dosyası bulunamadı.';}else{try{const rendered=await drawChart(file,list,title);box.appendChild(rendered.canvas);const caption=document.createElement('div');caption.className='chartcaption';caption.textContent=rendered.count?`${rendered.count} çizim uygulandı.`:'Bu zaman diliminde doğrulanabilir formasyon/çizim tespit edilmedi.';box.appendChild(caption);}catch(e){const msg=document.createElement('p');msg.textContent=e.message;box.appendChild(msg);}}$('charts').appendChild(box);}}
+$('analyze').onclick=async()=>{for(const [input,preview,key,title] of frames){if(!files[key]){$('status').textContent='Eksik grafik: '+title+' yükle.';return;}}
+$('analyze').disabled=true;$('result').style.display='none';$('status').textContent='Görseller hazırlanıyor...';
+try{const images={};for(const [, ,key] of frames)images[key]=await imageData(files[key]);$('status').textContent='Gemini üç grafiği ayrı ayrı inceliyor. Lütfen sayfayı kapatma; işlem biraz sürebilir...';
+const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),150000);let response;try{response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol:$('symbol').value.trim(),exchange:$('exchange').value,current_price:$('price').value.trim()||null,images}),signal:controller.signal});}finally{clearTimeout(timer);}
+const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw new Error(`Sunucu geçerli JSON döndürmedi (HTTP ${response.status}). ${raw.slice(0,220)||'Boş yanıt'}`);}if(!response.ok)throw new Error(`${data.error||'Sunucu hatası'}: ${data.details||'HTTP '+response.status}`);const a=data.analysis||data;
+$('result').style.display='block';const direction=String(a.direction||'BEKLE').toUpperCase();setText('direction',direction);$('direction').className='signal '+(direction==='LONG'?'long':direction==='SHORT'?'short':'wait');setText('summary',a.summary);setText('pattern',a.pattern);setText('confidence',`${Number(a.confidence)||0}/100`);setText('entry',a.entry);setText('sl',a.stop_loss);setText('tp1',a.tp1);setText('tp2',a.tp2);setText('tp3',a.tp3);setText('rr',a.risk_reward);setText('trend4',a.trend_4h);setText('trend1',a.trend_1h);setText('trend15',a.trend_15m);setText('levels',`Destek: ${a.support||'—'} | Direnç: ${a.resistance||'—'}`);setText('details',a.details);setText('reasoning',a.reasoning);setText('invalidation',a.invalidation);setText('warnings',a.warnings);await showCharts(a);$('status').textContent='Analiz tamamlandı. Her zaman diliminin grafiği ayrı ayrı çizimlerle gösterildi.';window.scrollTo({top:$('result').offsetTop-10,behavior:'smooth'});
+}catch(error){$('status').textContent=error.name==='AbortError'?'İstek zaman aşımına uğradı. Gemini yanıt vermedi; daha küçük ekran görüntüleriyle tekrar dene.':'Analiz yapılamadı: '+error.message;}finally{$('analyze').disabled=false;}};
 </script>
-</body>
-</html>
+</body></html>
